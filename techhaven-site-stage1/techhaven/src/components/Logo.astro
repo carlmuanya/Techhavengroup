@@ -1,0 +1,28 @@
+---
+// Placeholder wordmark until the real TechHaven logo is supplied.
+// To use your logo: put logo.svg in /public and swap the <svg> for
+// <img src="/logo.svg" alt="" width="36" height="36" />.
+interface Props { tone?: 'light' | 'dark'; }
+const { tone = 'dark' } = Astro.props;
+---
+<a href="/" class:list={['logo', `logo--${tone}`]} aria-label="TechHaven Group, home">
+  <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+    <rect x="1" y="1" width="32" height="32" rx="8" class="logo-tile" />
+    <path d="M8 16.5 17 9l9 7.5" fill="none" stroke="#F0B429" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M11.5 15v9.5h11V15" fill="none" class="logo-house" stroke-width="2.2" stroke-linejoin="round" />
+    <circle cx="17" cy="19.5" r="1.9" fill="#F0B429" />
+  </svg>
+  <span class="logo-text"><strong>TechHaven</strong> Group</span>
+</a>
+
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 0.6rem; text-decoration: none; }
+  .logo-text { font-family: var(--font-head); font-size: 1.15rem; letter-spacing: -0.02em; font-weight: 500; }
+  .logo-text strong { font-weight: 800; }
+  .logo--light { color: var(--white); }
+  .logo--light .logo-tile { fill: var(--harbor-2); stroke: var(--line-dark); }
+  .logo--light .logo-house { stroke: var(--white); }
+  .logo--dark { color: var(--harbor); }
+  .logo--dark .logo-tile { fill: var(--harbor); }
+  .logo--dark .logo-house { stroke: var(--white); }
+</style>

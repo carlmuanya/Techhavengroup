@@ -1,0 +1,23 @@
+[
+  {
+    "id": "review-1",
+    "quote": "[ADD REAL REVIEW: paste the client's Google review text here, with their permission]",
+    "name": "[CLIENT FIRST NAME + LAST INITIAL]",
+    "business": "[TYPE OF BUSINESS, e.g. Accounting firm, MetroWest]",
+    "placeholder": true
+  },
+  {
+    "id": "review-2",
+    "quote": "[ADD REAL REVIEW]",
+    "name": "[CLIENT NAME]",
+    "business": "[TYPE OF BUSINESS]",
+    "placeholder": true
+  },
+  {
+    "id": "review-3",
+    "quote": "[ADD REAL REVIEW]",
+    "name": "[CLIENT NAME]",
+    "business": "[TYPE OF BUSINESS]",
+    "placeholder": true
+  }
+]

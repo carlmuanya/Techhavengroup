@@ -1,0 +1,25 @@
+---
+import Icon from './Icon.astro';
+import { phoneHref, bookingHref } from '../config/site';
+---
+<div class="mobile-bar" role="region" aria-label="Quick contact">
+  <a href={phoneHref()} class="mb-call"><Icon name="phone" size={20} /> Call</a>
+  <a href={bookingHref()} class="mb-book"><Icon name="calendar" size={20} /> Book a free review</a>
+</div>
+
+<style>
+  .mobile-bar {
+    position: fixed; inset: auto 0 0 0; z-index: 60;
+    display: grid; grid-template-columns: 1fr 2fr; gap: 0.5rem;
+    padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom));
+    background: var(--deep); border-top: 1px solid var(--line-dark);
+  }
+  .mobile-bar a {
+    display: flex; align-items: center; justify-content: center; gap: 0.45rem;
+    min-height: 3rem; border-radius: var(--radius-s);
+    font-weight: 600; text-decoration: none;
+  }
+  .mb-call { color: var(--white); border: 1.5px solid var(--line-dark); }
+  .mb-book { background: var(--signal); color: var(--deep); }
+  @media (min-width: 62rem) { .mobile-bar { display: none; } }
+</style>

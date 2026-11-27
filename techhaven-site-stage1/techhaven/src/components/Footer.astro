@@ -1,0 +1,65 @@
+---
+import { getCollection } from 'astro:content';
+import Logo from './Logo.astro';
+import { site, isPlaceholder, phoneHref, emailHref } from '../config/site';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const industries = (await getCollection('industries')).sort((a, b) => a.data.order - b.data.order);
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap grid">
+    <div class="brand">
+      <Logo tone="light" />
+      <p>The outsourced IT and security team for small offices that handle sensitive client information.</p>
+      <p class="area">On-site across {site.serviceArea.join(', ')}. {site.remoteArea}.</p>
+      <ul class="contact">
+        <li><a href={phoneHref()}>{isPlaceholder(site.phone) ? 'Call us' : site.phone}</a></li>
+        <li><a href={emailHref()}>{isPlaceholder(site.email) ? 'Email us' : site.email}</a></li>
+      </ul>
+    </div>
+    <nav aria-label="Services">
+      <h2>Services</h2>
+      <ul>{services.map((s) => <li><a href={`/services/${s.id}/`}>{s.data.title}</a></li>)}</ul>
+    </nav>
+    <nav aria-label="Industries">
+      <h2>Industries</h2>
+      <ul>{industries.map((i) => <li><a href={`/industries/${i.id}/`}>{i.data.shortTitle}</a></li>)}</ul>
+    </nav>
+    <nav aria-label="Company">
+      <h2>Company</h2>
+      <ul>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/reviews/">Reviews</a></li>
+        <li><a href="/resources/">Resources</a></li>
+        <li><a href="/security-checklist/">Free security checklist</a></li>
+        <li><a href="/contact/">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap legal">
+    <p>© {year} {site.legalName}. A {site.state} limited liability company.</p>
+    <ul>
+      <li><a href="/privacy/">Privacy</a></li>
+      <li><a href="/terms/">Terms</a></li>
+      <li><a href="/accessibility/">Accessibility</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--deep); color: var(--on-dark-muted); padding: var(--s-7) 0 calc(var(--s-5) + 4.5rem); font-size: 0.95rem; }
+  @media (min-width: 62rem) { .site-footer { padding-bottom: var(--s-5); } }
+  .grid { display: grid; gap: var(--s-5); grid-template-columns: 1fr; }
+  @media (min-width: 48rem) { .grid { grid-template-columns: 1.6fr 1.2fr 1fr 1fr; } }
+  .brand p { margin-top: var(--s-3); max-width: 22rem; }
+  .area { font-size: var(--step--1); }
+  h2 { font-size: 0.95rem; color: var(--white); letter-spacing: 0; margin-bottom: var(--s-2); }
+  ul { list-style: none; padding: 0; display: grid; gap: 0.45rem; }
+  a { color: var(--on-dark); text-decoration: none; }
+  a:hover { color: var(--white); text-decoration: underline; }
+  .contact { margin-top: var(--s-3); }
+  .legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: var(--s-6); padding-top: var(--s-4); border-top: 1px solid var(--line-dark); font-size: var(--step--1); }
+  .legal p { margin: 0; }
+  .legal ul { display: flex; gap: 1.25rem; }
+</style>

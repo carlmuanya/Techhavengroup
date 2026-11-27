@@ -1,0 +1,96 @@
+---
+// Lead form. Posts to /contact.php (the PHP handler on InMotion).
+interface Props { id?: string; heading?: string; compact?: boolean; }
+const { id = 'review-form', heading } = Astro.props;
+const source = Astro.url.pathname;
+const sizes = ['1–5', '6–15', '16–25', '25+'];
+const industries = ['Accounting/Tax', 'Law', 'Medical/Dental', 'Real estate', 'Other'];
+const needs = ['Managed IT', 'Security & compliance', 'Network', 'Microsoft 365', 'Software setup', 'Backups', 'Other'];
+const f = (n: string) => `${id}-${n}`;
+---
+<form id={id} class="lead-form" action="/contact.php" method="post" aria-labelledby={heading ? `${id}-heading` : undefined}>
+  {heading && <h3 id={`${id}-heading`}>{heading}</h3>}
+  <p class="req-note">All fields are required unless marked optional.</p>
+
+  <div class="row">
+    <div class="field">
+      <label for={f('name')}>Your name</label>
+      <input id={f('name')} name="name" type="text" autocomplete="name" required maxlength="100" />
+    </div>
+    <div class="field">
+      <label for={f('business')}>Business name</label>
+      <input id={f('business')} name="business" type="text" autocomplete="organization" required maxlength="150" />
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label for={f('email')}>Email</label>
+      <input id={f('email')} name="email" type="email" autocomplete="email" required maxlength="150" />
+    </div>
+    <div class="field">
+      <label for={f('phone')}>Phone <span class="opt">(optional)</span></label>
+      <input id={f('phone')} name="phone" type="tel" autocomplete="tel" maxlength="40" />
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label for={f('size')}>Office size</label>
+      <select id={f('size')} name="office_size" required>
+        <option value="">Choose one</option>
+        {sizes.map((s) => <option value={s}>{s} people</option>)}
+      </select>
+    </div>
+    <div class="field">
+      <label for={f('industry')}>Industry</label>
+      <select id={f('industry')} name="industry" required>
+        <option value="">Choose one</option>
+        {industries.map((s) => <option value={s}>{s}</option>)}
+      </select>
+    </div>
+  </div>
+
+  <fieldset class="field">
+    <legend>What do you need help with? <span class="opt">(choose any)</span></legend>
+    <div class="checks">
+      {needs.map((n, i) => (
+        <label class="check" for={f(`need-${i}`)}>
+          <input id={f(`need-${i}`)} type="checkbox" name="needs[]" value={n} /> {n}
+        </label>
+      ))}
+    </div>
+  </fieldset>
+
+  <div class="field">
+    <label for={f('message')}>Anything else we should know? <span class="opt">(optional)</span></label>
+    <textarea id={f('message')} name="message" maxlength="3000"></textarea>
+  </div>
+
+  <!-- Honeypot: hidden from people, bots fill it in -->
+  <div class="hp" aria-hidden="true">
+    <label for={f('website')}>Leave this field empty</label>
+    <input id={f('website')} name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+  <input type="hidden" name="source" value={source} />
+
+  <label class="check consent" for={f('consent')}>
+    <input id={f('consent')} type="checkbox" name="consent" value="yes" required />
+    <span>I agree that TechHaven Group may contact me about this request. We never sell or share your details. See our <a href="/privacy/">privacy policy</a>.</span>
+  </label>
+
+  <button type="submit" class="btn btn--primary">Request my free review</button>
+</form>
+
+<style>
+  .lead-form { display: grid; gap: 1.1rem; background: var(--white); color: var(--ink); padding: clamp(1.25rem, 3vw, 2rem); border-radius: var(--radius-m); }
+  .lead-form h3 { margin: 0; font-size: var(--step-2); }
+  .req-note { margin: -0.4rem 0 0; font-size: var(--step--1); color: var(--slate); }
+  .row { display: grid; gap: 1.1rem; }
+  @media (min-width: 36rem) { .row { grid-template-columns: 1fr 1fr; } }
+  .opt { font-weight: 400; color: var(--slate); }
+  .consent { font-size: 0.92rem; color: var(--slate); }
+  .consent a { color: var(--harbor); }
+  .lead-form .btn { justify-self: start; min-width: 14rem; }
+  @media (max-width: 36rem) { .lead-form .btn { justify-self: stretch; } }
+</style>

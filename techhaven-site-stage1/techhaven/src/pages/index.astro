@@ -1,0 +1,321 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import NetworkDiagram from '../components/NetworkDiagram.astro';
+import LeadForm from '../components/LeadForm.astro';
+import Faq from '../components/Faq.astro';
+import faqs from '../data/home-faqs.json';
+import { site, isPlaceholder, phoneHref, bookingHref, emailHref } from '../config/site';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const industries = (await getCollection('industries')).sort((a, b) => a.data.order - b.data.order);
+const [accounting, law, other] = industries;
+const reviews = await getCollection('reviews');
+
+const steps = [
+  { t: 'Free review', d: 'A 30-minute call about your computers, email, backups, Wi-Fi and any compliance rules you need to meet.' },
+  { t: 'Written plan', d: 'A plain-English list of what we found, what to fix first, and a flat monthly quote. No surprises.' },
+  { t: 'Fix the basics', d: 'We start with what protects you most: MFA, tested backups, patching and secure remote access.' },
+  { t: 'Ongoing care', d: 'Help desk when your team needs it, monitoring in the background and a security review every year.' },
+];
+
+const work = [
+  { who: 'Small accounting firm', what: 'Long-term managed IT partner: Windows domain, secure remote desktop access, workstation and user support, and Lacerte 2026 tax software setup.' },
+  { who: 'Law office', what: 'Ongoing IT support for the attorneys and staff, from day-to-day help to keeping systems up to date.' },
+  { who: 'Accounting office', what: 'Onboarding onto an AR/AP payments platform (Alternative Payments) and connecting it to how the office already works.' },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+const credLabel = site.showFounder ? `${site.founder.name}'s credentials` : 'Credentials on our team';
+---
+<Base
+  title="Managed IT & Cybersecurity for Small Offices in Massachusetts | TechHaven Group"
+  description="Outsourced IT and security for accounting firms, law offices and small businesses in Greater Boston, MetroWest and Worcester County. Book a free 30-minute IT & security review."
+  showOffer={false}
+  schema={[faqSchema]}
+>
+  <!-- Hero -->
+  <section class="hero band--dark" aria-labelledby="hero-heading">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1 id="hero-heading">{site.tagline}</h1>
+        <p class="lede">We're the outsourced IT and security team for accounting firms, law offices and other small businesses that are too small for an in-house IT department. One team looks after your computers, network, Microsoft 365 and security, so you can get back to your clients.</p>
+        <div class="cta-row">
+          <a class="btn btn--primary btn--lg" href={bookingHref()}><Icon name="calendar" /> Book a free IT & security review</a>
+          <a class="btn btn--ghost btn--lg" href={phoneHref()}><Icon name="phone" /> {isPlaceholder(site.phone) ? 'Call us' : `Call ${site.phone}`}</a>
+        </div>
+        <p class="hero-note">On‑site across Greater Boston, MetroWest and Worcester County. Remote support anywhere in Massachusetts and Rhode Island.</p>
+      </div>
+      <div class="hero-visual">
+        <NetworkDiagram />
+      </div>
+    </div>
+  </section>
+
+  <!-- Proof bar -->
+  <section class="proof" aria-label="Credentials">
+    <div class="wrap proof-inner">
+      <p class="proof-label">{credLabel}</p>
+      <ul>
+        {site.credentials.map((c) => (
+          <li><strong>{c.short}</strong> <span>{c.long}</span></li>
+        ))}
+        <li class="proof-reviews">
+          <Icon name="star" size={18} />
+          {isPlaceholder(site.reviewCount)
+            ? <span><span class="placeholder">{site.reviewCount}</span> Google reviews</span>
+            : <a href="/reviews/"><strong>{site.reviewCount}</strong> Google reviews</a>}
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section class="band services" aria-labelledby="services-heading">
+    <div class="wrap services-grid">
+      <div class="services-head">
+        <h2 id="services-heading">Everything your office runs on, handled by one team</h2>
+        <p>No more calling one company for email, another for Wi-Fi and a third when something gets hacked. We look after the whole picture and keep it documented.</p>
+        <a class="btn btn--navy" href="/services/">See all services</a>
+      </div>
+      <ul class="service-list">
+        {services.map((s) => (
+          <li>
+            <span class="svc-icon"><Icon name={s.data.icon} size={26} /></span>
+            <h3><a href={`/services/${s.id}/`}>{s.data.title}</a></h3>
+            <p>{s.data.summary}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Industries -->
+  <section class="band band--white" aria-labelledby="industries-heading">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="industries-heading">Industries we serve</h2>
+        <p>Every office we support handles information its clients trust it to protect. The details differ by industry, so our setup does too.</p>
+      </div>
+
+      <div class="ind-pair">
+        {[accounting, law].map((i) => (
+          <article class="ind-panel">
+            <span class="ind-icon"><Icon name={i.data.icon} size={30} /></span>
+            <h3>{i.data.shortTitle}</h3>
+            <p>{i.data.summary}</p>
+            <ul class="ticks">{i.data.highlights.map((h) => <li>{h}</li>)}</ul>
+            <a class="ind-link" href={`/industries/${i.id}/`}>IT for {i.data.shortTitle.toLowerCase().replace('&', 'and')}</a>
+          </article>
+        ))}
+      </div>
+
+      <article class="ind-wide">
+        <span class="ind-icon"><Icon name={other.data.icon} size={30} /></span>
+        <div>
+          <h3>{other.data.shortTitle}</h3>
+          <p>{other.data.summary} Medical and dental offices get HIPAA-aware setups.</p>
+        </div>
+        <a class="ind-link" href={`/industries/${other.id}/`}>IT for small businesses</a>
+      </article>
+
+      <div class="practice">
+        <h3>What this looks like in practice</h3>
+        <p class="practice-note">Recent work, described without naming clients.</p>
+        <ul>
+          {work.map((w) => (
+            <li><strong>{w.who}</strong><span>{w.what}</span></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- How we work -->
+  <section class="band band--mist" aria-labelledby="process-heading">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="process-heading">How we work</h2>
+        <p>Four steps, starting with a free conversation. You'll know what we found and what it costs before you commit to anything.</p>
+      </div>
+      <ol class="steps">
+        {steps.map((s, i) => (
+          <li>
+            <span class="step-num" aria-hidden="true">{i + 1}</span>
+            <h3>{s.t}</h3>
+            <p>{s.d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Reviews -->
+  <section class="band band--white" aria-labelledby="reviews-heading">
+    <div class="wrap">
+      <div class="reviews-head">
+        <div class="section-head">
+          <h2 id="reviews-heading">What clients say</h2>
+          <p>Reviews from the offices we support, shared with their permission.</p>
+        </div>
+        <a class="btn btn--ghost" href={site.googleReviewUrl} rel="noopener" target="_blank">Leave us a Google review<span class="visually-hidden"> (opens in a new tab)</span></a>
+      </div>
+      <ul class="review-list">
+        {reviews.map((r) => (
+          <li>
+            <blockquote class:list={{ 'is-placeholder': r.data.placeholder }}>
+              <p>{r.data.quote}</p>
+              <footer><strong>{r.data.name}</strong>{r.data.business && <span>{r.data.business}</span>}</footer>
+            </blockquote>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="band" aria-labelledby="faq-heading">
+    <div class="wrap faq-grid">
+      <div>
+        <h2 id="faq-heading">Common questions</h2>
+        <p class="lede">Straight answers for busy owners. If yours isn't here, ask us on the free review call.</p>
+      </div>
+      <Faq items={faqs} />
+    </div>
+  </section>
+
+  <!-- Lead form -->
+  <section class="band band--dark contact" id="book" aria-labelledby="form-heading">
+    <div class="wrap contact-grid">
+      <div class="contact-copy">
+        <h2 id="form-heading">Book your free 30-minute IT & security review</h2>
+        <p class="lede">Tell us a little about your office. We'll reply within one business day to set a time.</p>
+        <ul class="ticks on-dark">
+          <li>30 minutes by phone or video</li>
+          <li>A short, written list of what to fix first</li>
+          <li>No obligation, whether or not you hire us</li>
+        </ul>
+        <div class="direct">
+          <p>Prefer to reach us directly?</p>
+          <ul>
+            <li><a href={phoneHref()}><Icon name="phone" size={20} /> {isPlaceholder(site.phone) ? 'Call us' : site.phone}</a></li>
+            <li><a href={emailHref()}><Icon name="mail" size={20} /> {isPlaceholder(site.email) ? 'Email us' : site.email}</a></li>
+            <li><a href={bookingHref()}><Icon name="calendar" size={20} /> Pick a time online</a></li>
+          </ul>
+        </div>
+      </div>
+      <LeadForm id="review-form" />
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Hero */
+  .hero { padding-block: var(--s-7) var(--s-7); background:
+      radial-gradient(60rem 30rem at 85% 10%, rgba(240, 180, 41, 0.06), transparent 60%), var(--harbor); }
+  .hero-grid { display: grid; gap: var(--s-6); align-items: center; }
+  @media (min-width: 62rem) { .hero-grid { grid-template-columns: 1.05fr 1fr; gap: var(--s-7); } .hero { padding-block: var(--s-8); } }
+  .hero h1 { color: var(--white); max-width: 15ch; }
+  .hero .lede { max-width: 36rem; color: var(--on-dark); opacity: 0.9; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: var(--s-5); }
+  .btn--lg { min-height: 3.4rem; padding-inline: 1.5rem; font-size: 1.05rem; }
+  .hero-note { margin-top: var(--s-4); font-size: var(--step--1); color: var(--on-dark-muted); }
+  .hero-visual { max-width: 36rem; width: 100%; justify-self: center; }
+  @media (max-width: 40rem) { .hero-visual { width: calc(100% + 1.5rem); margin-inline: -0.75rem; } }
+
+  /* Proof bar */
+  .proof { background: var(--deep); color: var(--on-dark-muted); border-top: 1px solid var(--line-dark); }
+  .proof-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 2rem; padding-block: 1.25rem; }
+  .proof-label { margin: 0; color: var(--white); font-weight: 600; font-size: 0.95rem; }
+  .proof ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.75rem 1.75rem; font-size: 0.95rem; }
+  .proof li { display: flex; align-items: center; gap: 0.4rem; }
+  .proof strong { color: var(--white); font-family: var(--font-head); font-weight: 800; }
+  .proof-reviews { color: var(--signal); }
+  .proof-reviews > span, .proof-reviews a { color: var(--on-dark-muted); }
+  .proof-reviews .placeholder { background: var(--signal); color: var(--deep); }
+
+  /* Services */
+  .services-grid { display: grid; gap: var(--s-6); }
+  @media (min-width: 62rem) {
+    .services-grid { grid-template-columns: 20rem 1fr; gap: var(--s-7); }
+    .services-head { position: sticky; top: 7rem; align-self: start; }
+  }
+  .services-head p { color: var(--slate); margin-bottom: var(--s-4); }
+  .service-list { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr; border-top: 1px solid var(--line); }
+  @media (min-width: 40rem) { .service-list { grid-template-columns: 1fr 1fr; column-gap: var(--s-5); } }
+  .service-list li { padding: var(--s-4) 0 var(--s-4); border-bottom: 1px solid var(--line); display: grid; grid-template-columns: auto 1fr; column-gap: 1rem; align-content: start; }
+  .svc-icon { grid-row: span 2; width: 3rem; height: 3rem; display: grid; place-items: center; border-radius: var(--radius-s); background: var(--white); border: 1px solid var(--line); color: var(--harbor); }
+  .service-list h3 { margin: 0.3rem 0 0.35rem; }
+  .service-list h3 a { text-decoration: none; color: var(--ink); }
+  .service-list h3 a:hover { text-decoration: underline; text-decoration-color: var(--signal-ink); }
+  .service-list p { margin: 0; color: var(--slate); font-size: 0.98rem; }
+
+  /* Industries */
+  .ind-pair { display: grid; gap: var(--s-4); }
+  @media (min-width: 52rem) { .ind-pair { grid-template-columns: 1fr 1fr; } }
+  .ind-panel { border: 1px solid var(--line); border-top: 4px solid var(--harbor); border-radius: var(--radius-m); padding: var(--s-5); display: flex; flex-direction: column; background: var(--paper); }
+  .ind-panel h3 { font-size: var(--step-2); font-weight: 800; margin-top: var(--s-3); }
+  .ind-panel > p { color: var(--slate); }
+  .ind-panel .ticks { margin: var(--s-2) 0 var(--s-5); }
+  .ind-icon { color: var(--harbor); display: inline-flex; }
+  .ind-link { margin-top: auto; font-weight: 600; color: var(--harbor); }
+  .ind-wide { margin-top: var(--s-4); display: grid; gap: var(--s-3); align-items: center; border: 1px solid var(--line); border-radius: var(--radius-m); padding: var(--s-4) var(--s-5); }
+  @media (min-width: 52rem) { .ind-wide { grid-template-columns: auto 1fr auto; gap: var(--s-4); } }
+  .ind-wide h3 { margin-bottom: 0.3rem; }
+  .ind-wide p { margin: 0; color: var(--slate); max-width: 46rem; }
+
+  .practice { margin-top: var(--s-6); }
+  .practice h3 { margin-bottom: 0.2rem; }
+  .practice-note { color: var(--slate); font-size: var(--step--1); }
+  .practice ul { list-style: none; padding: 0; display: grid; gap: var(--s-4); margin-top: var(--s-4); }
+  @media (min-width: 52rem) { .practice ul { grid-template-columns: repeat(3, 1fr); gap: var(--s-5); } }
+  .practice li { display: grid; align-content: start; gap: 0.35rem; padding-left: var(--s-3); border-left: 3px solid var(--signal); }
+  .practice li span { color: var(--slate); font-size: 0.98rem; }
+
+  /* Steps: a real sequence, so numbered */
+  .steps { list-style: none; padding: 0; display: grid; gap: var(--s-5); counter-reset: s; }
+  @media (min-width: 52rem) { .steps { grid-template-columns: repeat(4, 1fr); gap: var(--s-4); } }
+  .steps li { position: relative; }
+  .step-num {
+    display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%;
+    background: var(--harbor); color: var(--white); font: 800 1.15rem var(--font-head); margin-bottom: var(--s-3);
+    position: relative; z-index: 1;
+  }
+  @media (min-width: 52rem) {
+    .steps li:not(:last-child)::after { content: ''; position: absolute; top: 1.375rem; left: 3.25rem; right: -0.5rem; height: 2px; background: var(--line); }
+  }
+  .steps p { color: var(--slate); font-size: 0.98rem; }
+
+  /* Reviews */
+  .reviews-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--s-3); margin-bottom: var(--s-5); }
+  .reviews-head .section-head { margin-bottom: 0; }
+  .review-list { list-style: none; padding: 0; display: grid; gap: var(--s-4); }
+  @media (min-width: 52rem) { .review-list { grid-template-columns: repeat(3, 1fr); } }
+  blockquote { margin: 0; height: 100%; padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--radius-m); display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-3); }
+  blockquote p { font-size: 1.05rem; }
+  blockquote footer { display: grid; font-size: 0.95rem; }
+  blockquote footer span { color: var(--slate); }
+  .is-placeholder { border-style: dashed; background: var(--signal-soft); }
+  .is-placeholder p, .is-placeholder footer, .is-placeholder footer span { color: var(--signal-ink); }
+
+  /* FAQ */
+  .faq-grid { display: grid; gap: var(--s-5); }
+  @media (min-width: 62rem) { .faq-grid { grid-template-columns: 1fr 1.6fr; gap: var(--s-7); } }
+
+  /* Contact */
+  .contact-grid { display: grid; gap: var(--s-6); align-items: start; }
+  @media (min-width: 62rem) { .contact-grid { grid-template-columns: 1fr 1.35fr; gap: var(--s-7); } }
+  .contact h2 { color: var(--white); }
+  .contact .ticks { margin: var(--s-4) 0 var(--s-5); }
+  .direct { border-top: 1px solid var(--line-dark); padding-top: var(--s-4); }
+  .direct p { color: var(--on-dark-muted); margin-bottom: var(--s-2); }
+  .direct ul { list-style: none; padding: 0; display: grid; gap: 0.6rem; }
+  .direct a { display: inline-flex; gap: 0.6rem; align-items: center; color: var(--white); font-weight: 600; text-decoration: none; }
+  .direct a:hover { text-decoration: underline; }
+  .direct a :global(svg) { color: var(--signal); }
+</style>
